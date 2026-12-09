@@ -89,7 +89,9 @@ CREATE TABLE IF NOT EXISTS projects (
     id                 BIGSERIAL PRIMARY KEY,
     external_id        TEXT NOT NULL UNIQUE,
     org_id             BIGINT REFERENCES organizations(id) ON DELETE SET NULL,
+    country_code       CHAR(2) REFERENCES countries(code) ON DELETE SET NULL,
     title              TEXT,
+    description        TEXT,
     sector             TEXT,
     budget             NUMERIC(18,2) CHECK (budget >= 0),
     currency           CHAR(3),
@@ -105,6 +107,8 @@ CREATE TABLE IF NOT EXISTS projects (
 
 COMMENT ON TABLE  projects IS 'Proyectos de ayuda. location_precision marca la calidad de la coordenada (las coordenadas de capital son una señal de transparencia).';
 COMMENT ON COLUMN projects.external_id IS 'iati_identifier / id del proyecto del Banco Mundial.';
+COMMENT ON COLUMN projects.description IS 'Texto de la actividad; lo usa org_features para detectar descripciones duplicadas (TF-IDF + MinHashLSH).';
+COMMENT ON COLUMN projects.country_code IS 'País receptor (IATI recipient_country_code / Banco Mundial). Permite filtrar aunque el proyecto no tenga coordenada.';
 
 -- -----------------------------------------------------------------------------
 -- 6. building_checks — verificación de proyectos con Open Buildings
@@ -192,6 +196,7 @@ CREATE INDEX IF NOT EXISTS idx_projects_geom      ON projects      USING GIST (g
 CREATE INDEX IF NOT EXISTS idx_admin_areas_country  ON admin_areas (country_code);
 CREATE INDEX IF NOT EXISTS idx_wealth_cells_country ON wealth_cells (country_code);
 CREATE INDEX IF NOT EXISTS idx_projects_org         ON projects (org_id);
+CREATE INDEX IF NOT EXISTS idx_projects_country     ON projects (country_code);
 CREATE INDEX IF NOT EXISTS idx_projects_dates       ON projects (start_date, end_date);
 CREATE INDEX IF NOT EXISTS idx_crisis_area_date     ON crisis_indicators (admin_area_id, metric_date);
 CREATE INDEX IF NOT EXISTS idx_crisis_country_date  ON crisis_indicators (country_code, metric_date);

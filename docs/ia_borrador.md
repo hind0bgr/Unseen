@@ -2,7 +2,7 @@
 
 - **Autor:** Yiao (Persona 5 — IA)
 - **Fecha:** 9 de diciembre de 2026
-- **Estado:** borrador de trabajo; se actualiza cuando lleguen los datos reales de IATI
+- **Estado:** borrador de trabajo. El esquema se probó el 9/12 con PostgreSQL 16 + PostGIS 3.4.3 (9 tablas, tipos geométricos e índices GIST correctos); pendiente confirmar los campos reales de IATI con la Persona 2.
 - **Referencia:** `docs/` de la guía técnica (secciones «Bases de datos» e «Inteligencia artificial»)
 
 ---
@@ -47,7 +47,9 @@ Spark MLlib **no incluye Isolation Forest** (ni One-Class SVM). Por eso el repar
   `risk_scores`.
 
 Esto se documenta en la memoria para que no parezca que «falta MLlib»: MLlib se usa donde
-aporta (datos grandes) y sklearn donde el modelo no existe en Spark.
+aporta (datos grandes) y sklearn donde el modelo no existe en Spark. Las features de cada
+organización se guardan en `risk_scores.features` (JSONB) junto al score, para poder
+explicar el resultado sin duplicar tablas.
 
 ---
 
@@ -64,14 +66,16 @@ defecto, todo el histórico disponible).
 | `budget_std` | Desviación típica del presupuesto (outliers) | `projects` |
 | `pct_with_location` | % de proyectos con coordenada | `projects.location_precision` |
 | `pct_capital_coords` | % de proyectos con coordenada de capital | `projects.location_precision` |
-| `pct_duplicate_desc` | % de descripciones duplicadas o casi duplicadas | TF-IDF + MinHashLSH |
+| `pct_duplicate_desc` | % de descripciones duplicadas o casi duplicadas | `projects.description` + TF-IDF/MinHashLSH |
 | `org_age_years` | Años desde la creación de la organización | `organizations.founded_at` |
 | `pct_money_poor_areas` | % de presupuesto en celdas con percentil RWI ≤ 20 | `projects` × `wealth_cells` |
 | `n_sectors` | Número de sectores distintos | `projects.sector` |
 | `pct_missing_status` | % de proyectos sin estado declarado | `projects.status` |
 
 Pendiente de confirmar con la Persona 2 (Datos de ayuda): nombre exacto de los campos de
-una actividad IATI y cuáles llegan vacíos en la práctica.
+una actividad IATI y cuáles llegan vacíos en la práctica. El esquema ya reserva
+`projects.description` (necesario para `pct_duplicate_desc`) y `projects.country_code`
+(permite filtrar proyectos sin coordenada).
 
 ---
 
@@ -137,3 +141,13 @@ Internet o si se quiere evitar enviar datos. Más lento y necesita recursos.
 - **11 dic:** `db/init/01_schema.sql` probado con el compose de la Persona 1.
 - **16 dic:** endpoints de solo lectura sobre las tablas (los define la Persona 1).
 - **enero:** `org_features`, modelo de anomalías, evaluación y servicio LLM.
+
+### Criterio de aceptación (viernes 11)
+
+- `docker compose up` crea las 9 tablas sin intervención manual (objetivo: Windows/x86_64).
+- `docs/ia_borrador.md` está en `docs/` con variables y opción de LLM.
+- El esquema no rompe el arranque del resto de servicios (Mongo y API).
+
+Verificado el 9/12: PostgreSQL 16 + PostGIS 3.4.3, 9 tablas, `MULTIPOLYGON`/`POINT` en SRID
+4326, índices GIST, inserción de una fila en cada tabla y consultas `ST_DWithin`/`ST_Contains`
+correctas; `/api/health` devuelve `ok` con Mongo y Postgres.
