@@ -24,7 +24,8 @@ Exploración hecha el 11/12/2026 contra `https://hapi.humdata.org/api/v2` (API 0
 - **Campos:** `admin1_code/name`, `admin2_code/name`, `event_type`, `events`, `fatalities`,
   `reference_period_start/end`.
 - **`event_type`:** `political_violence`, `civilian_targeting`, `demonstration`.
-- **Volumen:** muy grande (una fila por localidad × tipo × mes, la mayoría con 0); hay que paginar.
+- **Volumen:** 211.092 filas (una por localidad × tipo × mes), de las que solo 16.482 tienen
+  `events > 0`; hay que paginar.
 - **Filtros útiles:** `event_type`, `start_date`, `end_date`.
 
 ### Necesidades humanitarias: `/affected-people/humanitarian-needs`
@@ -60,6 +61,8 @@ Exploración hecha el 11/12/2026 contra `https://hapi.humdata.org/api/v2` (API 0
   (posiciones 24 a 26) tienen `appeal_type = "Humanitarian needs and response plan"`, que supera
   los 32 caracteres del esquema. Paginando se pueden leer el resto (24 + 32 filas), pero esos 3
   se pierden. El colector los salta y avisa.
+- **Duplicados:** de los 56 registros legibles, hay 2 pares idénticos (`appeal_code =
+  "Not specified"`). En Mongo quedan 54, porque el `_id` es un hash del registro.
 
 ## Otros endpoints útiles para el proyecto
 
@@ -75,6 +78,24 @@ Exploración hecha el 11/12/2026 contra `https://hapi.humdata.org/api/v2` (API 0
 | `/affected-people/returnees` | 0 | Retornados (ACNUR). |
 | `/metadata/data-availability` | — | Qué subcategorías hay para cada país y nivel. Útil para comprobar cobertura antes de descargar. |
 | `/metadata/admin1`, `/metadata/admin2` | — | Lista de P-codes y nombres. |
+
+## Colector (`collectors/hapi.py`)
+
+Con el compose levantado y `HAPI_APP_IDENTIFIER` y `MONGO_PASSWORD` en el `.env`:
+
+```
+pip install -r collectors/requirements.txt
+python collectors/hapi.py SDN                          # conflictos y financiación
+python collectors/hapi.py SDN --endpoints necesidades ipc presencia
+python collectors/hapi.py SDN --endpoints todos
+```
+
+Guarda en la base `unseen` (se cambia con `--db` o `MONGO_DB`), colección `raw_hapi`, un
+documento por registro: `{endpoint, ruta, pais, descargado, data}`. Volver a ejecutarlo no
+duplica datos.
+
+Carga del 11/12/2026 para Sudán: 211.092 documentos de `conflictos` y 54 de `financiacion`
+(1 min 15 s aproximadamente).
 
 ## Resumen para el diseño
 
