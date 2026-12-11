@@ -42,6 +42,7 @@ CREATE TABLE IF NOT EXISTS admin_areas (
     country_code  CHAR(2) NOT NULL REFERENCES countries(code) ON DELETE CASCADE,
     level         SMALLINT NOT NULL CHECK (level BETWEEN 1 AND 2),
     name          TEXT NOT NULL,
+    pcode         TEXT,
     geom          geometry(MultiPolygon, 4326) NOT NULL,
     source        TEXT,
     created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -50,6 +51,7 @@ CREATE TABLE IF NOT EXISTS admin_areas (
 
 COMMENT ON TABLE  admin_areas IS 'Límites administrativos (geoBoundaries). Cargar con ST_Multi(geom) porque la columna es MultiPolygon.';
 COMMENT ON COLUMN admin_areas.level IS '1 = región, 2 = distrito.';
+COMMENT ON COLUMN admin_areas.pcode IS 'P-code de OCHA (p. ej. SD01, SD01001). HAPI filtra por P-code, no por nombre: sin este campo no se puede cruzar con crisis_indicators.';
 
 -- -----------------------------------------------------------------------------
 -- 3. wealth_cells — rejilla RWI de Meta (2,4 km)
@@ -137,6 +139,7 @@ CREATE TABLE IF NOT EXISTS crisis_indicators (
     admin_area_id      BIGINT REFERENCES admin_areas(id) ON DELETE CASCADE,
     metric_date        DATE NOT NULL,
     conflict_events    INTEGER CHECK (conflict_events >= 0),
+    fatalities         INTEGER CHECK (fatalities >= 0),
     people_in_need     INTEGER CHECK (people_in_need >= 0),
     displaced          INTEGER CHECK (displaced >= 0),
     funding_requested  NUMERIC(18,2) CHECK (funding_requested >= 0),
@@ -194,6 +197,7 @@ CREATE INDEX IF NOT EXISTS idx_projects_geom      ON projects      USING GIST (g
 -- Índices de apoyo (joins y filtros habituales)
 -- -----------------------------------------------------------------------------
 CREATE INDEX IF NOT EXISTS idx_admin_areas_country  ON admin_areas (country_code);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_admin_areas_pcode ON admin_areas (country_code, pcode) WHERE pcode IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_wealth_cells_country ON wealth_cells (country_code);
 CREATE INDEX IF NOT EXISTS idx_projects_org         ON projects (org_id);
 CREATE INDEX IF NOT EXISTS idx_projects_country     ON projects (country_code);
