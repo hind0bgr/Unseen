@@ -40,6 +40,8 @@ services:
 
   # Colectores: no arrancan con "docker compose up" (profile "colectores").
   # Se lanzan a mano: docker compose run --rm collectors python hapi.py NIC
+  #                   docker compose run --rm collectors python iati.py KE
+  #                   docker compose run --rm collectors python worldbank.py KE
   collectors:
     build: ./collectors
     profiles: ["colectores"]
@@ -48,6 +50,7 @@ services:
       MONGO_USER: admin
       MONGO_PASSWORD: ${MONGO_PASSWORD}
       HAPI_APP_IDENTIFIER: ${HAPI_APP_IDENTIFIER}
+      IATI_API_KEY: ${IATI_API_KEY}
     depends_on:
       - mongo
 
