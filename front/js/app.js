@@ -621,6 +621,17 @@ function handleLayerChange(layerId, layerKey) {
 
 // --- 11. EVENT LISTENERS SETUP ---
 function setupEventListeners() {
+  // Reset Zoom
+  const resetZoomBtn = document.getElementById("btn-reset-zoom");
+  if (resetZoomBtn) {
+    resetZoomBtn.addEventListener("click", () => {
+      const vp = state.viewpoints[state.currentCountry];
+      if (state.map && vp) {
+        state.map.setView(vp.center, vp.zoom, { animate: true });
+      }
+    });
+  }
+
   // Country Switches
   document.getElementById("btn-country-kenia").addEventListener("click", () => switchCountry("KEN"));
   document.getElementById("btn-country-sudan").addEventListener("click", () => switchCountry("SDN"));

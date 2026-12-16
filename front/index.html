@@ -272,6 +272,14 @@
       <!-- Leaflet Map Mount Point -->
       <div id="map" class="w-full h-full z-0"></div>
 
+      <!-- RESET ZOOM BUTTON (below Leaflet zoom controls) -->
+      <button id="btn-reset-zoom" class="absolute top-20 left-[10px] z-[1000] bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/80 shadow-md rounded-lg px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 transition-colors" title="Centrar mapa en el país">
+        <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+        </svg>
+        Centrar
+      </button>
+
       <!-- FLOATING LEGEND -->
       <div id="map-legend" class="absolute top-4 right-4 bg-white/95 backdrop-blur-md p-3.5 rounded-xl shadow-lg border border-slate-200/80 max-w-xs z-[1000] pointer-events-auto space-y-2.5">
         <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
