@@ -1,0 +1,130 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Darfur del Norte",
+        "indice": 89.2,
+        "necesidad": 92.4,
+        "conflicto": 88.0,
+        "presencia": 14.0,
+        "population": "2,450,000",
+        "ngos": 6,
+        "notes": "Crisis extrema de protección y seguridad alimentaria. Barreras severas de acceso humanitario."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [22.0, 20.0],
+            [26.5, 20.0],
+            [26.5, 13.5],
+            [22.0, 13.5],
+            [22.0, 20.0]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Darfur del Sur",
+        "indice": 86.5,
+        "necesidad": 88.1,
+        "conflicto": 84.5,
+        "presencia": 16.0,
+        "population": "3,100,000",
+        "ngos": 8,
+        "notes": "Alta tasa de desplazados internos (IDPs) con ayuda muy fragmentada y brecha crítica de suministros."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [23.0, 13.5],
+            [26.5, 13.5],
+            [26.5, 9.5],
+            [23.0, 9.5],
+            [23.0, 13.5]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Kordofán del Sur",
+        "indice": 78.9,
+        "necesidad": 81.0,
+        "conflicto": 79.5,
+        "presencia": 11.0,
+        "population": "1,350,000",
+        "ngos": 5,
+        "notes": "Zonas en conflicto activo con aislamiento territorial severo y falta de cobertura médica."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [27.0, 12.5],
+            [31.0, 12.5],
+            [31.0, 9.5],
+            [27.0, 9.5],
+            [27.0, 12.5]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Jartum",
+        "indice": 62.4,
+        "necesidad": 58.0,
+        "conflicto": 91.0,
+        "presencia": 42.0,
+        "population": "5,800,000",
+        "ngos": 32,
+        "notes": "Capital con conflicto de alta intensidad pero mayor concentración histórica de recursos iniciales."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [31.5, 16.5],
+            [33.5, 16.5],
+            [33.5, 14.5],
+            [31.5, 14.5],
+            [31.5, 16.5]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Mar Rojo (Red Sea)",
+        "indice": 45.1,
+        "necesidad": 48.3,
+        "conflicto": 22.0,
+        "presencia": 24.0,
+        "population": "1,600,000",
+        "ngos": 15,
+        "notes": "Nodo de recepción portuaria en Port Sudan. Nivel de ayuda moderado, menor violencia armada directa."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [35.0, 22.0],
+            [38.5, 22.0],
+            [38.5, 17.5],
+            [35.0, 17.5],
+            [35.0, 22.0]
+          ]
+        ]
+      }
+    }
+  ]
+}

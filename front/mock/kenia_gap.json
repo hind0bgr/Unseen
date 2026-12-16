@@ -1,0 +1,149 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Turkana",
+        "brecha": 78.4,
+        "pobreza": 82.1,
+        "ayuda": 15.2,
+        "population": "926,976",
+        "ngos": 12,
+        "notes": "Norte árido. Alta vulnerabilidad climática y pastoril, con desajuste crítico entre necesidades urgentes y cobertura logística."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [34.0, 4.5],
+            [36.5, 4.5],
+            [36.5, 2.0],
+            [34.0, 2.0],
+            [34.0, 4.5]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Marsabit",
+        "brecha": 69.1,
+        "pobreza": 75.4,
+        "ayuda": 18.5,
+        "population": "459,785",
+        "ngos": 8,
+        "notes": "Inseguridad alimentaria persistente. Baja densidad de ONG y fondos dispersos en un territorio vasto."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [36.5, 4.5],
+            [39.0, 4.5],
+            [39.0, 2.0],
+            [36.5, 2.0],
+            [36.5, 4.5]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Mandera",
+        "brecha": 71.8,
+        "pobreza": 79.8,
+        "ayuda": 19.3,
+        "population": "867,457",
+        "ngos": 7,
+        "notes": "Zona fronteriza de alto riesgo. Acceso restringido por seguridad, catalogada como desierto de ayuda crítico."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [39.8, 4.2],
+            [41.9, 4.2],
+            [41.9, 3.5],
+            [39.8, 3.5],
+            [39.8, 4.2]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Wajir",
+        "brecha": 62.3,
+        "pobreza": 71.2,
+        "ayuda": 22.1,
+        "population": "781,263",
+        "ngos": 9,
+        "notes": "Brecha moderada-alta. Respuesta humanitaria intermitente supeditada a crisis estacionales de sequía."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [39.0, 3.5],
+            [41.5, 3.5],
+            [41.5, 1.0],
+            [39.0, 1.0],
+            [39.0, 3.5]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Nairobi",
+        "brecha": 12.5,
+        "pobreza": 21.0,
+        "ayuda": 89.0,
+        "population": "4,397,073",
+        "ngos": 54,
+        "notes": "Imán de ayuda. Centro logístico nacional e internacional con alta concentración de oficinas y proyectos."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [36.6, -1.1],
+            [37.1, -1.1],
+            [37.1, -1.5],
+            [36.6, -1.5],
+            [36.6, -1.1]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Mombasa",
+        "brecha": 24.1,
+        "pobreza": 32.5,
+        "ayuda": 64.2,
+        "population": "1,208,333",
+        "ngos": 26,
+        "notes": "Nodo portuario y urbano con equilibrio relativo y cobertura de ayuda estable."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [39.5, -3.9],
+            [40.0, -3.9],
+            [40.0, -4.3],
+            [39.5, -4.3],
+            [39.5, -3.9]
+          ]
+        ]
+      }
+    }
+  ]
+}
