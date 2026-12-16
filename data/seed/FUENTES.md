@@ -4,6 +4,8 @@ GEOJSONS:
         - geoBoundaries-KEN-ADM2.geojson
         - geoBoundaries-NIC-ADM1.geojson
         - geoBoundaries-NIC-ADM2.geojson
+        - sdn_admin1.geojson 
+        - sdn_admin2.geojson 
 
     accessed: 09.12.26
 
