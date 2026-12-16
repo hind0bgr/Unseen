@@ -1,0 +1,63 @@
+services:
+
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: Unseen 
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d
+      - postgres_data:/var/lib/postgresql/data
+
+  mongo:
+    image: mongo:7
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  api:
+    build: ./api
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: Unseen 
+      MONGO_HOST: mongo
+      MONGO_USER: admin
+      MONGO_PASSWORD: ${MONGO_PASSWORD}
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - mongo
+
+  front:
+    build: ./front
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+
+  # Colectores: no arrancan con "docker compose up" (profile "colectores").
+  # Se lanzan a mano: docker compose run --rm collectors python hapi.py NIC
+  collectors:
+    build: ./collectors
+    profiles: ["colectores"]
+    environment:
+      MONGO_HOST: mongo
+      MONGO_USER: admin
+      MONGO_PASSWORD: ${MONGO_PASSWORD}
+      HAPI_APP_IDENTIFIER: ${HAPI_APP_IDENTIFIER}
+    depends_on:
+      - mongo
+
+volumes:
+  postgres_data:
+  mongo_data:
