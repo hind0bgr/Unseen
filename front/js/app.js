@@ -257,15 +257,34 @@ function getColor(value, layerType) {
 }
 
 // --- 5. DATA FETCHING & API INTERFACE ---
+function updateDataSourceBadge(isLive) {
+  const badge = document.getElementById("data-source-badge");
+  const dot = document.getElementById("data-source-dot");
+  const text = document.getElementById("data-source-text");
+  if (!badge || !dot || !text) return;
+
+  if (isLive) {
+    badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80";
+    dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+    text.textContent = "API en vivo";
+  } else {
+    badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-50 text-amber-700 border border-amber-200/80";
+    dot.className = "w-2 h-2 rounded-full bg-amber-500";
+    text.textContent = "Modo Demo";
+  }
+}
+
 async function fetchCountryData(countryCode) {
   const url = `/api/gap?country=${countryCode}`;
   try {
     const response = await fetch(url);
     if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
     const data = await response.json();
+    updateDataSourceBadge(true);
     return data;
   } catch (err) {
     console.warn(`API /api/gap indisponible para ${countryCode}, usando datos locales de respaldo:`, err);
+    updateDataSourceBadge(false);
     // Fallback directly to simulated mock payload
     return MOCK_DATA[countryCode];
   }
