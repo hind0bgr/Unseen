@@ -55,8 +55,16 @@ services:
       MONGO_USER: admin
       MONGO_PASSWORD: ${MONGO_PASSWORD}
       HAPI_APP_IDENTIFIER: ${HAPI_APP_IDENTIFIER}
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: Unseen
+    volumes:
+      # data/seed en solo lectura, para cargar_semillas.py
+      - ./data/seed:/data/seed:ro
     depends_on:
       - mongo
+      - postgres
 
 volumes:
   postgres_data:
