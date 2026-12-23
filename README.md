@@ -23,7 +23,9 @@ Plataforma que cruza datos de ayuda internacional, crisis humanitarias y pobreza
    ```
    docker compose up --build
    ```
-3. Comprobar que funciona: http://localhost:8000/api/health
+3. Comprobar que funciona:
+   - API: http://localhost:8000/api/health
+   - Frontend: http://localhost:3000
 
 Nota: los scripts de `db/init/` solo se ejecutan la primera vez. Para volver a crear la base desde cero:
 ```
