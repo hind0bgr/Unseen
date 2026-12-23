@@ -38,6 +38,13 @@ services:
       - postgres
       - mongo
 
+  front:
+    build: ./front
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+
   # Colectores: no arrancan con "docker compose up" (profile "colectores").
   # Se lanzan a mano: docker compose run --rm collectors python hapi.py NIC
   collectors:
