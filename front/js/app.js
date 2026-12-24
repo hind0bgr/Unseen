@@ -203,8 +203,9 @@ const MOCK_DATA = {
 // --- 2. APPLICATION STATE ---
 const state = {
   currentCountry: "KEN", // "KEN" o "SDN"
-  activeLayer: "brecha", // KEN: brecha, pobreza, ayuda | SDN: indice, necesidad, conflicto, presencia
+  activeLayer: "pobreza", // KEN: brecha, pobreza, ayuda | SDN: indice, necesidad, conflicto, presencia
   currentData: null,
+  datosReales: false, // true si los datos vienen de la API, false si son los de ejemplo
   selectedFeature: null,
   map: null,
   geoJsonLayer: null,
@@ -256,6 +257,20 @@ function getColor(value, layerType) {
   }
 }
 
+// null = todavía no tenemos el dato (no es lo mismo que 0)
+function tieneDato(valor) {
+  return valor !== null && valor !== undefined;
+}
+
+function mostrarValor(valor, sufijo = "") {
+  return tieneDato(valor) ? `${valor}${sufijo}` : "sin datos";
+}
+
+// La pobreza es un rango 0-100 entre regiones, no un porcentaje de personas
+function unidadCapa(layerType) {
+  return layerType === "pobreza" ? " / 100" : "%";
+}
+
 // --- 5. DATA FETCHING & API INTERFACE ---
 function updateDataSourceBadge(isLive) {
   const badge = document.getElementById("data-source-badge");
@@ -270,7 +285,7 @@ function updateDataSourceBadge(isLive) {
   } else {
     badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-50 text-amber-700 border border-amber-200/80";
     dot.className = "w-2 h-2 rounded-full bg-amber-500";
-    text.textContent = "Modo Demo";
+    text.textContent = "Datos de ejemplo";
   }
 }
 
@@ -280,10 +295,12 @@ async function fetchCountryData(countryCode) {
     const response = await fetch(url);
     if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
     const data = await response.json();
+    state.datosReales = true;
     updateDataSourceBadge(true);
     return data;
   } catch (err) {
     console.warn(`API /api/gap indisponible para ${countryCode}, usando datos locales de respaldo:`, err);
+    state.datosReales = false;
     updateDataSourceBadge(false);
     // Fallback directly to simulated mock payload
     return MOCK_DATA[countryCode];
@@ -296,15 +313,18 @@ function updateKPIs(data, countryCode) {
   if (!features || features.length === 0) return;
 
   if (countryCode === "KEN") {
-    const avgGap = (features.reduce((sum, f) => sum + (f.properties.brecha || 0), 0) / features.length).toFixed(1);
-    const affectedPop = "3.8M"; // Est. agregada
-    const criticalCount = features.filter(f => f.properties.brecha > 60).length;
-    const totalNGOs = features.reduce((sum, f) => sum + (f.properties.ngos || 0), 0);
+    // Solo contamos las regiones que tienen el dato; si ninguna lo tiene, "sin datos"
+    const conBrecha = features.filter(f => tieneDato(f.properties.brecha));
+    const conOngs = features.filter(f => tieneDato(f.properties.ngos));
+    const avgGap = conBrecha.length ? (conBrecha.reduce((sum, f) => sum + f.properties.brecha, 0) / conBrecha.length).toFixed(1) : null;
+    const affectedPop = state.datosReales ? null : "3.8M"; // 3.8M es un valor de ejemplo
+    const criticalCount = conBrecha.length ? `${conBrecha.filter(f => f.properties.brecha > 60).length} / ${features.length}` : null;
+    const totalNGOs = conOngs.length ? conOngs.reduce((sum, f) => sum + f.properties.ngos, 0) : null;
 
-    setKPI(1, "Brecha Promedio", `${avgGap}%`, "Prioridad alta", "text-red-600");
-    setKPI(2, "Población Afectada", affectedPop, "En zonas críticas", "text-slate-500");
-    setKPI(3, "Regiones Críticas", `${criticalCount} / ${features.length}`, "Desiertos de ayuda", "text-amber-600");
-    setKPI(4, "ONGs Activas", `${totalNGOs}`, "Registradas en mapa", "text-indigo-600");
+    setKPI(1, "Brecha Promedio", mostrarValor(avgGap, "%"), "Prioridad alta", "text-red-600");
+    setKPI(2, "Población Afectada", mostrarValor(affectedPop), "En zonas críticas", "text-slate-500");
+    setKPI(3, "Regiones Críticas", mostrarValor(criticalCount), "Desiertos de ayuda", "text-amber-600");
+    setKPI(4, "ONGs Activas", mostrarValor(totalNGOs), "Registradas en mapa", "text-indigo-600");
   } else if (countryCode === "SDN") {
     const avgCrisis = (features.reduce((sum, f) => sum + (f.properties.indice || 0), 0) / features.length).toFixed(1);
     const totalPop = "14.3M"; // Personas en necesidad (PIN) est.
@@ -439,13 +459,15 @@ function showRegionDetail(properties, layerType) {
 
   document.getElementById("detail-region-name").textContent = properties.name;
 
-  let val = properties[layerType] || 0;
+  let val = properties[layerType];
   let labelText = layerType.charAt(0).toUpperCase() + layerType.slice(1);
   let badgeText = "Normal";
   let badgeClass = "bg-slate-100 text-slate-700";
 
   // Determinar severidad de la zona
-  if (layerType === "ayuda" || layerType === "presencia") {
+  if (!tieneDato(val)) {
+    badgeText = "Sin datos";
+  } else if (layerType === "ayuda" || layerType === "presencia") {
     if (val > 60) {
       badgeText = "Imán de ayuda";
       badgeClass = "bg-blue-100 text-blue-700 font-bold";
@@ -468,12 +490,13 @@ function showRegionDetail(properties, layerType) {
   badgeEl.className = `text-[10px] font-semibold px-2 py-0.5 rounded-full ${badgeClass}`;
 
   // Rellenar indicadores
-  document.getElementById("detail-indicator").textContent = `${val}%`;
-  document.getElementById("detail-population").textContent = properties.population || "N/D";
-  
-  const gapValue = properties.brecha !== undefined ? `${properties.brecha}%` : `${properties.indice || "N/D"}% (Crisis)`;
+  document.getElementById("detail-indicator").textContent = mostrarValor(val, unidadCapa(layerType));
+  document.getElementById("detail-population").textContent = mostrarValor(properties.population);
+
+  // Sudán (ejemplo) usa "indice"; Kenia usa "brecha"
+  const gapValue = tieneDato(properties.indice) ? `${properties.indice}% (Crisis)` : mostrarValor(properties.brecha, "%");
   document.getElementById("detail-gap").textContent = gapValue;
-  document.getElementById("detail-ngos").textContent = `${properties.ngos || 0} registradas`;
+  document.getElementById("detail-ngos").textContent = tieneDato(properties.ngos) ? `${properties.ngos} registradas` : "sin datos";
   document.getElementById("detail-notes").textContent = properties.notes || "Sin observaciones específicas registradas.";
 }
 
@@ -488,7 +511,11 @@ function clearRegionDetail() {
 
 // --- 9. GEOMETRY / MAP RENDER ---
 function styleFeature(feature) {
-  const val = feature.properties[state.activeLayer] || 0;
+  const val = feature.properties[state.activeLayer];
+  // Sin dato: relleno casi blanco con borde discontinuo, para no confundirlo con un valor bajo
+  if (!tieneDato(val)) {
+    return { fillColor: "#f8fafc", weight: 1, opacity: 1, color: "#94a3b8", dashArray: "4", fillOpacity: 0.6 };
+  }
   return {
     fillColor: getColor(val, state.activeLayer),
     weight: 1.5,
@@ -517,8 +544,8 @@ function renderGeoJson(data) {
           });
           l.bringToFront();
           
-          const val = feature.properties[state.activeLayer] || 0;
-          l.bindTooltip(`<strong>${feature.properties.name}</strong><br/>${state.activeLayer}: ${val}%`, {
+          const val = feature.properties[state.activeLayer];
+          l.bindTooltip(`<strong>${feature.properties.name}</strong><br/>${state.activeLayer}: ${mostrarValor(val, unidadCapa(state.activeLayer))}`, {
             direction: "top",
             sticky: true,
             className: "text-xs font-sans rounded shadow px-2 py-1 bg-slate-900 text-white border-0"
@@ -550,7 +577,8 @@ async function switchCountry(countryCode) {
   const containerSudan = document.getElementById("layers-sudan");
 
   if (countryCode === "KEN") {
-    state.activeLayer = "brecha";
+    // Pobreza por defecto: es la única capa de Kenia con datos reales por ahora
+    state.activeLayer = "pobreza";
     badge.textContent = "Kenia";
 
     // Visual buttons classes
@@ -560,7 +588,7 @@ async function switchCountry(countryCode) {
     containerKenia.classList.remove("hidden");
     containerSudan.classList.add("hidden");
 
-    resetActiveLayerStyles("layers-kenia", "layer-ke-brecha");
+    resetActiveLayerStyles("layers-kenia", "layer-ke-pobreza");
   } else {
     state.activeLayer = "indice";
     badge.textContent = "Sudán";
